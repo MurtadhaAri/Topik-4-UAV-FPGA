@@ -15,7 +15,7 @@ if grep -qE "warning|error" build/make.log; then echo "BUILD HAS WARNINGS/ERRORS
 echo; echo "### coding-rule check"
 python3 scripts/check_core_rules.py || fail=1
 
-for t in test_fixed_math test_divider test_cordic test_adapter test_quant_stress test_models; do
+for t in test_fixed_math test_divider test_cordic test_adapter test_quant_stress test_models test_team_compat; do
     echo; echo "### $t"
     if ! "build/bin/$t"; then echo "*** $t FAILED"; fail=1; fi
 done

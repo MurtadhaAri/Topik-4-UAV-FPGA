@@ -9,7 +9,7 @@ adapter float↔fixed kompatibel ICD, dataset sintetis, pipeline RMSE, dokumenta
 * Dokumen ditemukan di `System_4/`: `Kesepakatan Teknis.docx`, `Kesepakatan_Teknis_ICD_ES-EKF.docx`; 6 paper PDF di folder induk (tidak diparse ulang di sini).
 * **Repositori `micelele1/Topik-4-UAV-FPGA` tidak ada secara lokal dan `System_4` bukan repositori Git.** Tidak ada source/header anggota lain → tidak ada yang dimodifikasi.
   Tidak ada commit/push/branch yang dilakukan. Branch `System_4` belum dibuat.
-* `ekf_types.h` hanya ada di dalam dokumen → ditranskripsi ke `third_party/icd/` (lihat INTERFACE_CONTRACT).
+* `ekf_types.h` resmi tim (dari System_1) ada di `third_party/icd/` (lihat INTERFACE_CONTRACT).
 * Toolchain: gcc, make, cmake, python3 (tanpa numpy/matplotlib → plot dibuat SVG stdlib).
 
 ### Pemisahan sumber informasi
@@ -57,7 +57,7 @@ Keputusan arsitektur: (1) *storage vs compute*: dx/U/D/ΔΦ disimpan WL bit, reg
 | Analisis | `s4_{metrics,compare,dense_ref}.{h,c}`, `tools/run_analysis.c` | metrik, lock-step, ablation, laporan |
 
 ## 4. File yang digunakan / dihasilkan
-Input: 2 dokumen docx. Header ICD (transkripsi): `third_party/icd/*.h`. Output: `results/csv/*` (qformat_table, cordic_error, divider_compare, quant_hist,
+Input: 2 dokumen docx. Header ICD resmi: `third_party/icd/*.h`. Output: `results/csv/*` (qformat_table, cordic_error, divider_compare, quant_hist,
 pos_integration, range_analysis, quat_norm, ablation, summary_rmse, summary_counters, static_criteria, 12 `*_timeseries.csv`), `results/plots/*.svg` (12), `results/reports/analysis_report.md`.
 
 ## 5. Aturan kode (diperiksa otomatis)
@@ -71,7 +71,7 @@ dilakukan lewat struktur loop konstan, tidak ada `assert` runtime.
 Lihat INTERFACE_CONTRACT §6. Ringkas: Model B mengikuti persamaan ICD dan menjadi *drop-in comparator*; setiap fungsi bertanda `_fx` memiliki padanan nama di ICD.
 
 ## 7. Deliverables
-Library aritmetika, CORDIC, divider, adapter, 2 model + comparator, dataset sintetis, tool RMSE + plot + laporan, 6 test suite (464 check), 6 dokumen, Makefile + CMake, `run_all_tests.sh`.
+Library aritmetika, CORDIC, divider, adapter, 2 model + comparator, dataset sintetis, tool RMSE + plot + laporan, 7 test suite, bukti konfigurasi terbaik (50 check), 6 dokumen, Makefile + CMake, `run_all_tests.sh`.
 
 ## 8. Status modul (definisi: IMPLEMENTED=ada; COMPILED=bebas warning; TESTED=ada test lulus; VERIFIED=dibandingkan ke referensi independen dengan galat terukur; PENDING INTEGRATION=bergantung modul tim)
 | Modul | IMPL | COMPILED | TESTED | VERIFIED | Catatan |

@@ -22,7 +22,7 @@ add_executable(system4_proof tests/proof/system4_proof.c)
 target_link_libraries(system4_proof s4core)
 
 enable_testing()
-foreach(t test_fixed_math test_divider test_cordic test_adapter test_quant_stress test_models)
+foreach(t test_fixed_math test_divider test_cordic test_adapter test_quant_stress test_models test_team_compat)
   add_executable(${t} tests/unit/${t}.c)
   target_include_directories(${t} PRIVATE tests/unit)
   target_link_libraries(${t} s4core)

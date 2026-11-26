@@ -14,7 +14,7 @@ SRC     := $(wildcard src/core/*.c) $(wildcard src/model/*.c) $(wildcard src/ana
 LIB_OBJ := $(patsubst src/%.c,$(OBJ)/%.o,$(SRC))
 HDRS    := $(wildcard include/*.h include/*/*.h)
 
-UNIT    := test_fixed_math test_divider test_cordic test_adapter test_quant_stress test_models
+UNIT    := test_fixed_math test_divider test_cordic test_adapter test_quant_stress test_models test_team_compat
 UNIT_BIN:= $(addprefix $(BIN)/,$(UNIT))
 PROOF   := $(BIN)/system4_proof
 

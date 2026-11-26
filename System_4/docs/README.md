@@ -6,4 +6,5 @@
 | [Q_FORMAT_ANALYSIS.md](Q_FORMAT_ANALYSIS.md) | analisis bit-width, range terukur, ablation, rekomendasi |
 | [NUMERICAL_ERROR_ANALYSIS.md](NUMERICAL_ERROR_ANALYSIS.md) | metrik, metodologi, hasil, keterbatasan |
 | [INTERFACE_CONTRACT.md](INTERFACE_CONTRACT.md) | header, format data, adapter, kontrak per anggota, template DUT |
+Diagram arsitektur hardware: [hardware/](hardware/hardware_architecture.png).
 Header utama kode: `../include/system4.h`. Bukti konfigurasi terbaik: `../results/proof/best_config_proof.md`.

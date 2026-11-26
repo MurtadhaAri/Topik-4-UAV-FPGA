@@ -6,8 +6,9 @@ Thresholds (PROPOSED, include/system4.h): position 5e-03 m, velocity 5e-03 m/s, 
 | candidate | storage bits | verdict | first violation |
 |---|---|---|---|
 | W16 (16/16/16/16) | 2400 | rejected | constvel: position RMSE 6.40e-02 m |
-| mixed dx16 U24 D32 Phi16 | 3600 | rejected | constvel: attitude RMSE 2.05e-02 rad |
+| System 3 types (dx18 U18 D27 Phi18) | 2835 | rejected | static: 1683 saturations |
 | W24 (24/24/24/24) | 3600 | rejected | highrange: position RMSE 9.57e-03 m |
+| mixed dx16 U24 D32 Phi16 | 3600 | rejected | constvel: attitude RMSE 2.05e-02 rad |
 | W24 + D32 (dx24 U24 D32 Phi24) **(selected)** | 3720 | ACCEPTED |  |
 | W24 + D32 + U32 | 4680 | ACCEPTED |  |
 | W32 (32/32/32/32) | 4800 | ACCEPTED |  |
@@ -21,4 +22,4 @@ Thresholds (PROPOSED, include/system4.h): position 5e-03 m, velocity 5e-03 m/s, 
 | dynamic | 2.20e-04 | 4.20e-04 | 7.52e-04 | 1.36e-09 | 0 |
 | highrange | 5.16e-04 | 6.95e-04 | 8.72e-04 | 4.20e-08 | 0 |
 
-Checks: 46, failed: 0.
+Checks: 50, failed: 0.

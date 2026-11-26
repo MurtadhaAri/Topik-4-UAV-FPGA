@@ -1,20 +1,5 @@
-/*
- * ekf_s4_models.h -- System 4 STUDY PIPELINES (Model A float, Model B fixed).
- *
- * IMPORTANT SCOPE NOTE
- *   These are NOT the team's ES-EKF.  They are minimal pipelines that follow
- *   the equations written in the ICD (nominal propagation, Phi, Thornton MWGS,
- *   Bierman scalar update with unit-row H, error injection/reset) so that
- *   quantization can be measured on U, D, dx and the nominal state BEFORE the
- *   members 1-3 modules are available.  Status: PENDING INTEGRATION; when the
- *   real modules exist, replace these call-by-call (see INTERFACE_CONTRACT.md).
- *
- *   Supported measurements: GNSS pos+vel (6 scalar channels) and barometer.
- *   Magnetometer (SENS_MAG) is NOT implemented (PENDING).
- *
- *   Every process/measurement noise value below is a PROPOSED parameter
- *   except R and D0, which are the ICD baseline numbers.
- */
+/* Pipeline studi Model A (float32) dan Model B (fixed). Bukan ES-EKF tim; pengganti per-fungsi:
+ * docs/INTERFACE_CONTRACT.md. GNSS pos+vel dan barometer; magnetometer belum. */
 #ifndef EKF_S4_MODELS_H
 #define EKF_S4_MODELS_H
 

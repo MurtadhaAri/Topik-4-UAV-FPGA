@@ -1,7 +1,3 @@
-/*
- * ekf_fixed_adapter.c -- float <-> fixed conversion with normalization.
- * Uses double: allowed here (I/O + analysis only).
- */
 #include "ekf_fixed_adapter.h"
 
 #include <math.h>
@@ -12,16 +8,8 @@ const int8_t s4_scale_log2[ERR_DIM] = {4, 4, 4, 4, 4, 4, -1, -1, -1, 1, 1, 1, -2
 
 double s4_scale(int i) { return ldexp(1.0, s4_scale_log2[i]); }
 
-/* ------------------------------------------------ configuration table */
-/* PROPOSED DESIGN PARAMETERS (nominal path identical in all three: ICD Role 4
- * suggests Q16.16 position and Q2.30 quaternion).  Integer-bit choices of the
- * error path come from results/csv/range_analysis.csv (measured, 60 s runs):
- *   dx  Q4.x : peak |dx_n| 3.5 (highrange)         -> 3 bits needed, 4 used
- *   U   Q7.x : max |U_n| 30.0 (yaw unobserved, no magnetometer) -> 6 needed, 7 used
- *   D   Q1.x : max D_n 0.21                        -> 1 bit needed
- *   Phi Q1.x : |dPhi_n| << 1                                                */
+/* Bit integer jalur error dari results/csv/range_analysis.csv: dx 4, U 7, D 1 (terukur 60 s). */
 static const ekf_qcfg_t k_cfg[S4_NUM_CFG] = {
-    /* name   p        v        q        b        dx       U         D        Phi    */
     {"W16", {32, 16}, {32, 24}, {32, 30}, {32, 28}, {16, 12}, {16, 9}, {16, 15}, {16, 15}},
     {"W24", {32, 16}, {32, 24}, {32, 30}, {32, 28}, {24, 20}, {24, 17}, {24, 23}, {24, 23}},
     {"W32", {32, 16}, {32, 24}, {32, 30}, {32, 28}, {32, 28}, {32, 25}, {32, 31}, {32, 31}},

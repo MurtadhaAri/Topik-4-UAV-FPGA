@@ -1,12 +1,4 @@
-/*
- * ekf_fixed_adapter.h -- conversion between the ICD float structures and the
- * fixed-point mirrors (including (de)normalization).
- *
- * Deviation from the task brief: the converters take an extra `cfg` argument
- * because the Q-format is configurable (Q16.16, Q2.30, 16/24/32 bit ...).
- * Conversion uses float/double and is therefore ONLY for I/O and analysis,
- * never for the fixed-point core.
- */
+/* Konversi float (ICD) <-> fixed, termasuk normalisasi. Hanya untuk I/O dan analisis. */
 #ifndef EKF_FIXED_ADAPTER_H
 #define EKF_FIXED_ADAPTER_H
 

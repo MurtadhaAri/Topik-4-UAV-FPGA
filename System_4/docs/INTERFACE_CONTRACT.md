@@ -5,7 +5,7 @@ Sumber kontrak: `Kesepakatan_Teknis_ICD_ES-EKF.docx` (ICD) dan `Kesepakatan Tekn
 ## 1. Header yang digunakan
 | Header | Asal | Status |
 |---|---|---|
-| `third_party/icd/ekf_types.h` | Transkripsi ICD Bagian I butir 5 (guard `EKF_TYPES_H`) | **Salinan** — repositori tim tidak tersedia lokal; ganti dengan versi resmi (lebih awal di include path) |
+| `third_party/icd/ekf_types.h` | Salinan verbatim `System_1/Predict/c/ekf_types.h` (versi resmi tim, sesuai ICD) | Resmi |
 | `third_party/icd/ekf_sensor_packet.h` | Transkripsi ICD Role 5 butir 1 (`sensor_type_e`, `sensor_frame_t`) | Salinan, idem |
 | `include/core/ekf_fixed_config.h` | System 4 | `NOM_DIM`, `ERR_DIM`, `U_UPPER_SIZE`, `U_IDX` **tidak didefinisikan ulang** — diimpor dari `ekf_types.h` |
 | `include/core/ekf_fixed_types.h` | System 4 | Cermin fixed dari struct ICD + `ekf_qcfg_t` (konfigurasi Q) + `sensor_frame_fixed_t` |
@@ -79,3 +79,19 @@ Urutan tahap kanonik: nominal → time update kovariansi → update skalar per k
 2. Normalisasi quaternion: ICD mengizinkan Taylor orde-1 *atau* modul inverse-sqrt; terukur Taylor gagal untuk injeksi besar; Model B kini memakai Newton inverse-sqrt (NUMERICAL_ERROR_ANALYSIS §5).
 3. Apakah ΔΦ (tanpa identitas) dapat dijadikan konvensi bersama untuk jalur fixed?
 4. Ambang penerimaan akurasi fixed-vs-float (ICD hanya mendefinisikan kriteria static 1 mm dan D>0).
+
+## 8. Penyesuaian terhadap System 1–3 (dibaca dari repo lokal)
+
+| Item | ICD | System 1 | System 3 (`*_v2`) | System 4 |
+|---|---|---|---|---|
+| Ukuran U | 120, diagonal disimpan | 120 | **105**, strictly upper, `U_IDX` r<c | 120; konversi `s4_u120_to_u105` / `s4_u105_to_u120` |
+| Input time update | Φₖ dari Role 1 | `ekf_phi_t` (A, B, W) | `ekf_imu_dyn_t` (R_q, a, w, dt) | **Tidak cocok antara System 1 dan 3**; perlu keputusan tim |
+| Process noise | Q_d diagonal | `qd[15]` (posisi 0) | `q_d[12]` | `s4_qd15_to_qd12` |
+| Normalisasi q | Taylor orde-1 atau inverse-sqrt | Taylor | tidak ada | Newton inverse-sqrt (Taylor gagal pada injeksi besar) |
+| Gating | di Role 2 | tidak ada | di dalam Bierman (`gate_thresh`) | belum dimodelkan |
+| System 2 (`celvin_update_scalars`) | 15-DOF | tidak ada | tidak ada | masih state 7, bukan 15-DOF; belum sesuai ICD |
+
+**Tipe System 3 diuji.** `ap_fixed<18,5>` untuk U menyaturasi (1683 kali pada skenario static) karena |Uₙ| mencapai 30; U butuh ≥ 7 bit integer.
+Dengan U Q7.11 saturasi hilang tetapi RMSE posisi masih 1,9·10⁻² m (batas 5·10⁻³). Kandidat ada di `tests/proof/system4_proof.c`.
+`EKF_D_MIN = 1,5·10⁻⁵` di System 3 setara 1,5·10⁻⁵/sᵢ² pada domain System 4 (`s4_dmin_normalized`), di atas LSB Q1.23.
+Presisi ICD (dx, U, D 16–24 bit) tidak cukup untuk D: hasil terukur D butuh 32 bit.

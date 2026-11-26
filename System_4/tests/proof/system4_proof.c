@@ -154,13 +154,14 @@ static int accept(s4_scenario_t sc, const metrics_t *m, char *reason)
 }
 
 /* ------------------------------------------------------------ candidates */
-typedef struct { const char *name; int dx, U, D, Phi; } cand_t;
-static const cand_t CAND[] = {{"W16 (16/16/16/16)", 16, 16, 16, 16},
-                              {"mixed dx16 U24 D32 Phi16", 16, 24, 32, 16},
-                              {"W24 (24/24/24/24)", 24, 24, 24, 24},
-                              {"W24 + D32 (dx24 U24 D32 Phi24)", 24, 24, 32, 24},
-                              {"W24 + D32 + U32", 24, 32, 32, 24},
-                              {"W32 (32/32/32/32)", 32, 32, 32, 32}};
+typedef struct { const char *name; int dx, U, D, Phi; int custom; fxp_fmt_t f[4]; } cand_t;
+static const cand_t CAND[] = {{"W16 (16/16/16/16)", 16, 16, 16, 16, 0, {{0,0},{0,0},{0,0},{0,0}}},
+                              {"mixed dx16 U24 D32 Phi16", 16, 24, 32, 16, 0, {{0,0},{0,0},{0,0},{0,0}}},
+                              {"W24 (24/24/24/24)", 24, 24, 24, 24, 0, {{0,0},{0,0},{0,0},{0,0}}},
+                              {"W24 + D32 (dx24 U24 D32 Phi24)", 24, 24, 32, 24, 0, {{0,0},{0,0},{0,0},{0,0}}},
+                              {"W24 + D32 + U32", 24, 32, 32, 24, 0, {{0,0},{0,0},{0,0},{0,0}}},
+                              {"W32 (32/32/32/32)", 32, 32, 32, 32, 0, {{0,0},{0,0},{0,0},{0,0}}},
+                              {"System 3 types (dx18 U18 D27 Phi18)", 18, 18, 27, 18, 1, {{18,14},{18,13},{27,18},{18,17}}}};
 #define NCAND ((int)(sizeof CAND / sizeof CAND[0]))
 
 static fxp_fmt_t pick(int wl, int which)
@@ -173,6 +174,10 @@ static ekf_qcfg_t make_cfg(const cand_t *c)
 {
     ekf_qcfg_t q = *s4_cfg_get(2); /* nominal path identical in every candidate */
     q.name = c->name;
+    if (c->custom) {
+        q.dx = c->f[0]; q.U = c->f[1]; q.D = c->f[2]; q.Phi = c->f[3];
+        return q;
+    }
     q.dx = pick(c->dx, 0);
     q.U = pick(c->U, 1);
     q.D = pick(c->D, 2);

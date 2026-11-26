@@ -1,82 +1,35 @@
-# System 4 — Fixed-Point & Bit-Accurate C Model
-**FPGA Sensor Fusion UAV — 15-DOF Quaternion ES-EKF** · Peran: *Orang 4 — Analis Kuantisasi Fixed-Point & Bit-Accurate Model*
+# System 4 — Fixed-Point & Bit-Accurate Model
 
-## 1. Tujuan
-System 4 Membuat program untuk: *berapa bit, format Q berapa, dan skala normalisasi
-apa* yang dibutuhkan agar ES-EKF milik Program sebelumnya (Thornton UDUᵀ, Bierman, injeksi/reset error) agar tetap akurat saat
-dipindahkan ke aritmetika fixed-point untuk FPGA. 
-*Deliverable*: library aritmetika bit-accurate, CORDIC dan divider
-berorientasi hardware, adapter float↔fixed yang kompatibel ICD, serta pipeline analisis RMSE yang *dapat diulang*.
+Menentukan format bit (Q-format) dan skala agar ES-EKF 15-DOF tetap akurat di FPGA.
 
-## 2. Hubungan dengan sistem utama
-| Anggota | Modul | Posisi di System 4 |
-|---|---|---|
-| 1 | `ekf_predict_nominal()`, Φₖ | Dimodelkan oleh *study pipeline* (`src/model/ekf_s4_ref_*.c`) mengikuti persamaan ICD — **PENDING INTEGRATION** |
-| 2 | Measurement update, `ekf_inject_and_reset()` | Idem (GNSS pos+vel, barometer; **magnetometer belum**) |
-| 3 | Thornton MWGS, Bierman | Idem |
-| 5 | Dataset, testbench | System 4 membuat dataset *sintetis*; ekspor `.mem` **belum** dibuat |
+## Hasil
+Konfigurasi terbaik (`include/system4.h`), lulus 4 test sintetis 60 s tanpa saturasi:
 
-> Study pipeline (Model A float32 / Model B fixed) hanyalah wahana ukur kuantisasi. Ia bukan ES-EKF tim dan harus
-> diganti per-fungsi saat modul Orang 1–3 tersedia (lihat `docs/INTERFACE_CONTRACT.md`).
+| Variabel | Format |
+|---|---|
+| p, v, q, bias (nominal) | Q16.16, Q8.24, Q2.30, Q4.28 |
+| dx, U, D, ΔΦ (error/kovarians) | Q4.20, Q7.17, Q1.31, Q1.23 |
 
-## 3. Prasyarat & instalasi
-`gcc` (C99), `make`, `python3` (hanya stdlib, untuk plot SVG), opsional `cmake ≥ 3.10`. Tidak ada dependensi lain.
-Header ICD (`ekf_types.h`, `ekf_sensor_packet.h`) ditranskripsi dari dokumen ke `third_party/icd/` karena repositori tim
-tidak tersedia secara lokal; letakkan versi resmi tim lebih awal di include path dan salinan ini otomatis dilewati.
+16-bit seragam gagal. D butuh 32 bit. Tipe System 3 (U 18-bit, D 27-bit) ditolak. Detail: `results/proof/best_config_proof.md`.
 
-## 4. Compile
+## Isi
+| Folder | Fungsi |
+|---|---|
+| `include/system4.h` | Konfigurasi terbaik, ambang penerimaan, template DUT |
+| `include/core`, `src/core` | Aritmetika fixed-point, divider, CORDIC |
+| `include/model`, `src/model` | Adapter float↔fixed, model studi, konversi layout System 1–3 |
+| `include/analysis`, `src/analysis` | Dataset sintetis, metrik RMSE, referensi dense |
+| `tests/unit`, `tests/proof` | Unit test dan bukti konfigurasi terbaik |
+| `docs/` | Kontrak antarmuka dan analisis |
+
+## Jalankan
 ```bash
-make            # library, 6 unit test, system4_proof, run_analysis   (-std=c99 -Wall -Wextra -Wpedantic)
+./scripts/run_all_tests.sh              # build + semua test
+./scripts/run_all_tests.sh --analysis   # + analisis dan plot
+./build/bin/system4_proof results       # bukti konfigurasi terbaik
 ```
-Alternatif CMake:
-```bash
-cmake -S . -B build-cmake && cmake --build build-cmake && (cd build-cmake && ctest)
-```
+Butuh `gcc` (C99), `make`, `python3` (hanya untuk plot).
 
-## 5. Menjalankan test
-```bash
-./scripts/run_all_tests.sh              # build + cek aturan kode + semua unit test (exit code ≠ 0 bila gagal)
-./scripts/run_all_tests.sh --analysis   # + analisis 60 s dan plot
-```
-Analisis saja (≈ 3 detik):
-```bash
-make analysis        # build/bin/run_analysis results 60  &&  python3 scripts/plot_results.py results
-```
-Output: `results/csv/` (CSV), `results/plots/` (SVG), `results/reports/analysis_report.md` (dibangkitkan otomatis;
-semua angka hasil eksekusi, tidak ada yang diketik manual).
-
-## 6. Struktur folder
-```
-System_4/
-├── include/
-│   ├── system4.h               ← HEADER UTAMA: konfigurasi terbaik, ambang penerimaan, template DUT
-│   ├── core/                   aritmetika & tipe: ekf_fixed_{math,divider,trig,config,types}.h
-│   ├── model/                  adapter ICD + model studi: ekf_fixed_adapter.h, ekf_s4_models.h
-│   └── analysis/               dataset sintetis, metrik, komparator: s4_{dataset,metrics,compare,dense_ref}.h
-├── src/{core,model,analysis}/  implementasi (inti fixed-point: core/* dan model/ekf_s4_ref_fixed.c)
-│   └── model/system4_dut.c     ← TEMPLATE ALGORITMA (S4_DUT_TEMPLATE) + binding S4_DUT_STUDY
-├── tests/
-│   ├── unit/                   6 unit test (math, divider, cordic, adapter, quant_stress, models)
-│   └── proof/system4_proof.c   ← SATU FILE bukti dummy-test konfigurasi terbaik
-├── tools/run_analysis.c        analisis penuh → CSV + plot + laporan
-├── scripts/                    run_all_tests.sh, check_core_rules.py, plot_results.py
-├── third_party/icd/            salinan header ICD (ekf_types.h, ekf_sensor_packet.h)
-├── docs/                       5 dokumen (lihat docs/README.md)
-├── results/{csv,plots,reports,proof}/
-├── build/{obj,bin}/            (dihasilkan, di-.gitignore)
-├── Makefile, CMakeLists.txt
-└── Kesepakatan*.docx           dokumen referensi (tidak diubah)
-```
-
-### Bukti konfigurasi terbaik + template (satu file)
-```bash
-make proof        # = build/bin/system4_proof results  → results/proof/best_config_proof.{md,csv}
-```
-`tests/proof/system4_proof.c` (A) menguji aritmetika dummy, (B) menjalankan semua kandidat 16/24/32-bit pada 4 skenario dan memilih
-yang termurah yang lolos semua ambang di `system4.h`, (C) memastikan hasilnya sama dengan `s4_best_cfg()`, (D) membuktikan template
-TODO **ditolak** (harness bisa gagal). Cara memakai sebagai template: isi tahap `tpl_*` di `src/model/system4_dut.c`
-(atau buat `s4_dut_t` sendiri), lalu jalankan `make proof`.
-
-## 7. Status singkat
-Lihat tabel status per modul di `docs/SYSTEM_4_PREBUILD.md` §8 dan keterbatasan di `docs/NUMERICAL_ERROR_ANALYSIS.md` §8.
-Git: **tidak ada** operasi Git yang dilakukan (repositori tidak tersedia lokal; folder ini bukan repositori Git).
+## Integrasi dengan tim
+Header ICD resmi ada di `third_party/icd/`. Perbedaan dengan System 1–3 (U 120 vs 105, Φₖ vs `imu_dyn`, Qd 15 vs 12) ada di `docs/INTERFACE_CONTRACT.md` bagian 8.
+Belum ada: magnetometer, ekspor `.mem`, integrasi modul asli System 1–3.
